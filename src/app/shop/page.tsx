@@ -1,4 +1,4 @@
-import prisma from '@/lib/prisma';
+﻿import prisma from '@/lib/prisma';
 import ProductCard from '@/components/shop/ProductCard';
 import ShopFilters from '@/components/shop/ShopFilters';
 import ShopSort from '@/components/shop/ShopSort';
@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { getCachedSettings, getCachedShopFilters, PRODUCT_CARD_SELECT } from '@/lib/cache';
 
-const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "LEÑA ONLINE SL";
+const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "LEÃ‘A ONLINE SL";
 
 export async function generateMetadata({
   searchParams,
@@ -15,7 +15,7 @@ export async function generateMetadata({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
   const params = await searchParams;
-  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "LEÑA ONLINE SL";
+  const storeName = process.env.NEXT_PUBLIC_STORE_NAME || "LEÃ‘A ONLINE SL";
   
   // Extract category
   const categoryParams = params.category;
@@ -30,7 +30,7 @@ export async function generateMetadata({
     if (category) {
       return {
         title: category.metaTitle ? category.metaTitle : `${category.name} | ${storeName}`,
-        description: category.metaDescription || `Kaufen Sie ${category.name} gÃ¼nstig online bei ${storeName}.`,
+        description: category.metaDescription || `Kaufen Sie ${category.name} gÃƒÂ¼nstig online bei ${storeName}.`,
         alternates: {
           canonical: `/shop?category=${categories[0]}`,
         },
@@ -40,7 +40,7 @@ export async function generateMetadata({
 
   return {
     title: `Tienda | ${storeName}`,
-    description: 'Descubre nuestro amplio catálogo de estufas de pellets, leña y briquetas. Calidad garantizada y envío a toda España en Leña Online.',
+    description: 'Descubre nuestro amplio catÃ¡logo de estufas de pellets, leÃ±a y briquetas. Calidad garantizada y envÃ­o a toda EspaÃ±a en LeÃ±a Online.',
     alternates: {
       canonical: '/shop',
     },
@@ -76,7 +76,14 @@ export default async function ShopPage({
   const where: any = { isDeleted: false };
   
   if (categories.length > 0) {
-    where.categories = { some: { slug: { in: categories } } };
+    where.categories = {
+      some: {
+        OR: [
+          { slug: { in: categories } },
+          { id: { in: categories } }
+        ]
+      }
+    };
   }
   
   if (brandsFilter.length > 0) {
@@ -190,7 +197,7 @@ export default async function ShopPage({
               </div>
             ) : (
               <div className="text-center py-20 bg-gray-50 rounded-lg border border-gray-100">
-                <div className="text-6xl mb-4">ðŸ”</div>
+                <div className="text-6xl mb-4">Ã°Å¸â€Â</div>
                 <h3 className="text-xl font-bold text-gray-900 mb-2">{t('no_products_found')}</h3>
                 <p className="text-gray-500">{t('try_modifying_filters')}</p>
               </div>
@@ -204,3 +211,4 @@ export default async function ShopPage({
     </div>
   );
 }
+

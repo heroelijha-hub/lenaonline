@@ -103,7 +103,7 @@ export async function searchProducts(query: string, categoryId?: string, limit: 
 
 export async function getProductsByIds(ids: string[]) {
   if (!ids || ids.length === 0) return [];
-  
+
   return await prisma.product.findMany({
     where: {
       id: {

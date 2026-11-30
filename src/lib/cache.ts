@@ -104,14 +104,14 @@ export const getCachedProductBySlug = async (slug: string) => {
       const encodedSlugLower = encodeURIComponent(slug).toLowerCase();
       const encodedSlugUpper = encodeURIComponent(slug);
       let decodedSlug = slug;
-      try { decodedSlug = decodeURIComponent(slug); } catch (e) {}
+      try { decodedSlug = decodeURIComponent(slug); } catch (e) { }
       // Fallback for slugs that previously contained ≈ (%e2%89%88) or other symbols
       const normalizedSlug = decodedSlug.replace(/[≈~]/g, '').replace(/(%e2%89%88)/gi, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
       const normalizedSlugNoNumberHyphen = normalizedSlug.replace(/(\d+)-(\d+)/g, '$1$2');
       const normalizedSlugWithNumberHyphen = normalizedSlug.replace(/(\b\d{1,2})(\d{3}\b)/g, '$1-$2');
 
       return prisma.product.findFirst({
-        where: { 
+        where: {
           OR: [
             { slug: slug },
             { slug: encodedSlugLower },
@@ -152,8 +152,8 @@ export const getCachedRelatedProducts = async (categoryIds: string[], excludePro
   const sortedIds = [...categoryIds].sort();
   return unstable_cache(
     async () => prisma.product.findMany({
-      where: { 
-        categories: { some: { id: { in: categoryIds } } }, 
+      where: {
+        categories: { some: { id: { in: categoryIds } } },
         id: { not: excludeProductId },
         isDeleted: false
       },
@@ -211,13 +211,16 @@ export const getCachedCategoriesTree = unstable_cache(
 
 export const getCachedProductCounts = unstable_cache(
   async () => {
-    const [newCount, hotCount, saleCount] = await Promise.all([
-      prisma.product.count({ where: { isDeleted: false } }),
-      prisma.product.count({ where: { isDeleted: false, orderItems: { some: {} } } }),
-      prisma.product.count({ where: { isDeleted: false, compareAtPrice: { not: null } } })
-    ]);
-    
-    return { newCount, hotCount, saleCount };
+    try {
+      // Execute sequentially to respect connection_limit=1 without pool timeout
+      const newCount = await prisma.product.count({ where: { isDeleted: false } });
+      const hotCount = await prisma.product.count({ where: { isDeleted: false, orderItems: { some: {} } } });
+      const saleCount = await prisma.product.count({ where: { isDeleted: false, compareAtPrice: { not: null } } });
+      return { newCount, hotCount, saleCount };
+    } catch (err) {
+      console.error('Error fetching product counts:', err);
+      return { newCount: 0, hotCount: 0, saleCount: 0 };
+    }
   },
   ['layout-product-counts'],
   { tags: ['products'], revalidate: 3600 }
