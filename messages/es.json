@@ -891,7 +891,13 @@
         "close_session": "Cerrar sesión",
         "write_reply": "Escribe una respuesta...",
         "send": "Enviar",
-        "select_conversation": "Selecciona una conversación para empezar"
+        "select_conversation": "Selecciona una conversación para empezar",
+        "search_placeholder": "Buscar...",
+        "filter_all": "Todos",
+        "filter_open": "Abiertos",
+        "filter_closed": "Cerrados",
+        "delete_session": "Eliminar conversación",
+        "confirm_delete": "¿Estás seguro de que quieres eliminar permanentemente esta conversación?"
     },
     "AdminBlogs": {
         "manage_blogs": "Gestión del Blog",

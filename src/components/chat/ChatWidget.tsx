@@ -152,7 +152,7 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
     setMessages(prev => prev.map(m => m.id === tempMsg.id ? savedMsg : m));
   };
 
-  if (!enabled) return null;
+  if (!enabled || pathname?.startsWith('/admin')) return null;
 
   const isCheckoutOrCart = pathname?.includes('/checkout') || pathname?.includes('/cart');
   const isAnyDrawerOpen = isCartDrawerOpen || isWishlistDrawerOpen;
@@ -241,7 +241,7 @@ export default function ChatWidget({ enabled, storeName, storeIcon }: ChatWidget
                   const isCustomer = msg.sender === ChatSender.CUSTOMER;
                   return (
                     <div key={msg.id} className={`flex flex-col ${isCustomer ? 'items-end' : 'items-start'}`}>
-                      <div className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm shadow-sm ${
+                      <div className={`max-w-[85%] rounded-2xl px-4 py-2 text-sm shadow-sm whitespace-pre-wrap break-words ${
                         isCustomer ? 'bg-orange-600 text-white rounded-br-none' : 'bg-white text-gray-800 border border-gray-100 rounded-bl-none'
                       }`}>
                         {msg.content}

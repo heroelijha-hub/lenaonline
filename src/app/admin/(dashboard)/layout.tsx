@@ -35,7 +35,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="min-h-screen bg-gray-50 flex">
       <AutoLogout redirectUrl="/admin/login" timeoutMs={15 * 60 * 1000} />
       {/* Sidebar Admin */}
-      <aside className="w-64 bg-white border-r border-gray-200">
+      <aside className="w-64 bg-white border-r border-gray-200 shrink-0">
         <div className="h-full flex flex-col">
           <div className="h-16 flex items-center px-6 border-b border-gray-200">
             <Link href="/admin" className="text-[12px] font-bold text-orange-700">
@@ -66,7 +66,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col min-w-0">
         <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8">
           <h1 className="text-xl font-semibold text-gray-800">{t('dashboard')}</h1>
           <div className="flex items-center space-x-6">

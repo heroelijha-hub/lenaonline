@@ -169,6 +169,13 @@ export async function sendAdminMessage(sessionId: string, content: string) {
     throw new Error('Invalid session identifier.');
   }
 
+  if (!content || content.trim().length === 0) {
+    throw new Error('Message cannot be empty.');
+  }
+  if (content.length > MAX_MESSAGE_LENGTH) {
+    throw new Error(`Message is too long (max ${MAX_MESSAGE_LENGTH} characters).`);
+  }
+
   const session = await prisma.chatSession.findUnique({ where: { id: sessionId } });
   if (!session) throw new Error('Chat session not found.');
 
@@ -214,6 +221,17 @@ export async function closeSession(sessionId: string) {
   await prisma.chatSession.update({
     where: { id: sessionId },
     data: { status: 'CLOSED' },
+  });
+  revalidatePath('/admin/chat');
+}
+
+export async function deleteSession(sessionId: string) {
+  await requireAdmin();
+  if (!sessionId || !UUID_REGEX.test(sessionId)) {
+    throw new Error('Invalid session identifier.');
+  }
+  await prisma.chatSession.delete({
+    where: { id: sessionId },
   });
   revalidatePath('/admin/chat');
 }
